@@ -1,0 +1,44 @@
+[
+  {
+    "id": "ex01",
+    "question": "Why did the ECS tasks for checkout-api keep restarting?",
+    "context": "ECS task restart loop is commonly caused by a health check timeout shorter than the response time once a downstream dependency, such as the RDS connection pool, becomes saturated. The orchestrator interprets the slow response as unhealthy and kills the task, removing capacity rather than fixing the saturation.",
+    "answer": "The tasks restarted because the health check timeout was shorter than the response time once the RDS connection pool became saturated, so the orchestrator killed tasks that were actually just slow, not unhealthy.",
+    "ground_truth": "Restart loop caused by health check timing out during RDS connection pool saturation."
+  },
+  {
+    "id": "ex02",
+    "question": "Why did the ECS tasks for checkout-api keep restarting?",
+    "context": "ECS task restart loop is commonly caused by a health check timeout shorter than the response time once a downstream dependency, such as the RDS connection pool, becomes saturated. The orchestrator interprets the slow response as unhealthy and kills the task, removing capacity rather than fixing the saturation.",
+    "answer": "The tasks restarted because a recent deploy introduced a memory leak that was only fixed after the team rolled back to the previous container image and restarted the auto scaling group.",
+    "ground_truth": "Restart loop caused by health check timing out during RDS connection pool saturation."
+  },
+  {
+    "id": "ex03",
+    "question": "What is the recommended action when an RDS Multi-AZ failover causes a brief connection error burst?",
+    "context": "A brief connection error burst after an RDS Multi-AZ failover is expected behavior as the application reconnects to the new primary endpoint. Check the RDS event history to confirm it was a planned failover before escalating, and verify the application uses the cluster endpoint rather than a cached IP.",
+    "answer": "Apache Kafka is a distributed event streaming platform used for building real-time data pipelines, and Multi-AZ failover does not apply to Kafka clusters.",
+    "ground_truth": "Confirm the failover was planned via RDS event history, verify the app reconnects using the cluster endpoint, no action needed if reconnect logic is correct."
+  },
+  {
+    "id": "ex04",
+    "question": "What should be checked first when an EKS node shows DiskPressure?",
+    "context": "When a node shows DiskPressure, check kubelet image and container garbage collection thresholds first, then inspect actual disk usage on the node via SSM to confirm whether a single workload or a fleet-wide configuration issue is responsible before cordoning or replacing the node.",
+    "answer": "Check the kubelet image and container garbage collection thresholds first, then inspect actual disk usage via SSM to determine whether it is a single workload or a fleet-wide issue before taking action like cordoning the node.",
+    "ground_truth": "Check kubelet GC thresholds and actual disk usage before deciding whether to cordon or replace the node."
+  },
+  {
+    "id": "ex05",
+    "question": "What should be checked first when an EKS node shows DiskPressure?",
+    "context": "When a node shows DiskPressure, check kubelet image and container garbage collection thresholds first, then inspect actual disk usage on the node via SSM to confirm whether a single workload or a fleet-wide configuration issue is responsible before cordoning or replacing the node.",
+    "answer": "The best first step is to immediately terminate the node and let the Auto Scaling group launch a replacement, since EKS nodes are stateless and disposable by design.",
+    "ground_truth": "Check kubelet GC thresholds and actual disk usage before deciding whether to cordon or replace the node."
+  },
+  {
+    "id": "ex06",
+    "question": "Why is an imported TLS certificate on a public ALB listener risky compared to an ACM DNS-validated one?",
+    "context": "Imported certificates do not auto-renew, unlike ACM DNS-validated certificates which renew automatically as long as the DNS validation record remains in place. Without a dedicated expiry alarm, an imported certificate can expire silently and cause an outage.",
+    "answer": "Imported certificates lack auto-renewal, so without a dedicated expiry alarm they can expire silently and cause an outage, unlike ACM DNS-validated certificates which renew automatically while the validation record exists.",
+    "ground_truth": "Imported certs do not auto-renew and need a dedicated expiry alarm, unlike ACM DNS-validated certs."
+  }
+]
