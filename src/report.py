@@ -17,9 +17,14 @@ class ExampleResult:
 
 def print_table(results: list[ExampleResult], backend: str) -> None:
     print(f"\nEvaluating {len(results)} examples with backend: {backend}\n")
-    print(f"{'ID':<6}{'Faithfulness':<14}{'Relevance':<12}{'Hallucination Risk':<20}")
+    # Size the ID column to the longest actual ID rather than a hardcoded width; the
+    # original hardcoded width of 6 happened to fit "ex01"-style IDs but silently
+    # overflowed and garbled the table for longer ones like "real-01", caught by
+    # actually running this against real IDs, not just the original synthetic set.
+    id_width = max(len("ID"), max((len(r.id) for r in results), default=0)) + 2
+    print(f"{'ID':<{id_width}}{'Faithfulness':<14}{'Relevance':<12}{'Hallucination Risk':<20}")
     for r in results:
-        print(f"{r.id:<6}{r.faithfulness:<14}{r.relevance:<12}{r.hallucination_risk:<20}")
+        print(f"{r.id:<{id_width}}{r.faithfulness:<14}{r.relevance:<12}{r.hallucination_risk:<20}")
 
     avg_faithfulness = round(sum(r.faithfulness for r in results) / len(results), 2)
     avg_relevance = round(sum(r.relevance for r in results) / len(results), 2)

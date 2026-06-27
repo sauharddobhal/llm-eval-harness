@@ -51,6 +51,7 @@ flowchart TD
 | Heuristic backend | `src/metrics/heuristic_backend.py` | Dependency-free lexical-overlap approximation of the same metrics |
 | Hallucination flag | `src/metrics/hallucination.py` | Derives a hallucination-risk flag from faithfulness score and unsupported-claim count |
 | Report builder | `src/report.py` | Aggregates per-example scores into a table and JSON export |
+| agentic-infra-ops integration | `examples/evaluate_agentic_infra_ops.py` | Runs agentic-infra-ops's real graph and scores genuine output instead of synthetic data |
 | CLI | `evaluate.py` | Runs the full evaluation over the dataset and prints results |
 
 ## What's a realistic pattern vs. what's simplified for this portfolio
@@ -111,6 +112,27 @@ python evaluate.py --backend ragas
 
 If RAGAS or its dependencies aren't installed, or credentials aren't found, `evaluate.py`
 prints a warning and falls back to the heuristic backend automatically rather than failing.
+
+### Evaluating real agentic-infra-ops output, not synthetic data
+
+```bash
+# requires agentic-infra-ops cloned as a sibling directory:
+# git clone https://github.com/sauharddobhal/agentic-infra-ops ../agentic-infra-ops
+python examples/evaluate_agentic_infra_ops.py
+```
+
+This is the actual integration both repos' READMEs gesture at: it runs
+agentic-infra-ops's real LangGraph pipeline in demo mode (zero credentials needed on
+either side) against a handful of sample incidents, then scores the genuine output, not
+the synthetic `data/eval_set.json` bundled with this repo. Skips gracefully with a
+clear message if agentic-infra-ops isn't checked out alongside this repo.
+
+One genuine finding from running this for real: faithfulness against this particular
+system under test comes out at a flat 1.0. That's not a bug, agentic-infra-ops's
+runbook recommender deliberately quotes its source runbook text verbatim rather than
+paraphrasing it (a documented safety choice in that repo), and the same runbook is part
+of the retrieved context, so the answer is by construction a substring of its own
+context. The heuristic is correctly measuring exactly that.
 
 ### Running tests
 
